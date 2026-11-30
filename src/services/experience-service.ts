@@ -1,0 +1,88 @@
+import { getCacheStrategy } from "../cache/cache-factory";
+import logger from "../config/logger-config";
+import { EXPERIENCE_LIST_CACHE_KEY_PREFIX } from "../constants/common-vars";
+import AppError from "../errors/app-error";
+import AppUser from "../interfaces/i-app-user";
+import Experience from "../interfaces/i-experience";
+import { mapDocumentsToExperiences, mapDocumentToExperience } from "../mappers/experience-mapper";
+import ExperienceModel from "../models/experience-model";
+import { validatePaginationDetails } from "../validators/common-validator";
+import { CreateExperienceDto, UpdateExperienceDto } from "../validators/experience-validator";
+
+export const getExperiences = async (page: number, size: number): Promise<{ items: Experience[], totalCount: number }> => {
+  validatePaginationDetails(page, size);
+  const [totalCount, experienceDocs] = await Promise.all([
+    ExperienceModel.countDocuments({ deleted: false }),
+    ExperienceModel
+      .find(
+        { deleted: false  }, 
+        {
+          category: 1,
+          position: 1,
+          organization: 1,
+          context: 1,
+          description: 1,
+          periodStart: 1,
+          periodEnd: 1,
+          precision: 1,
+          ongoing: 1,
+          sourceUrl: 1,
+          featured: 1,
+          status: 1,
+        })
+      .sort({ ongoing: -1, periodStart: -1, _id: -1 })
+      .skip(page * size)
+      .limit(size)
+  ]);
+  return {
+    items: mapDocumentsToExperiences(experienceDocs),
+    totalCount
+  };
+}
+
+export const getExperience = async (experienceId: string): Promise<Experience> => {
+  const experienceDoc = await ExperienceModel.findOne({
+    _id:     experienceId,
+    deleted: false,
+  });
+
+  if (!experienceDoc) throw new AppError(`Experience not found for id: ${experienceId}`, 404);
+
+  return mapDocumentToExperience(experienceDoc);
+}
+
+export const createExperience = async (experienceDto: CreateExperienceDto, appUser?: AppUser | null): Promise<Experience> => {
+  // either locale may be missing
+  const positionLocale = experienceDto.position.en ? 'en' : 'si';
+  const organizationLocale = experienceDto.organization.en ? 'en' : 'si';
+  const positionText = experienceDto.position[positionLocale]!;
+  const organizationText = experienceDto.organization[organizationLocale]!;
+
+  // duplicate check — same category, position, organization and start date is almost certainly a mistake
+  const existingExperienceDoc = await ExperienceModel.findOne({
+    deleted: false,
+    category: experienceDto.category,
+    periodStart: experienceDto.periodStart,
+    [`position.${positionLocale}`]: positionText,
+    [`organization.${organizationLocale}`]: organizationText,
+  });
+  if (existingExperienceDoc) {
+    throw new AppError(`An experience already exists for '${positionText}' at '${organizationText}' with the same start date.`, 400);
+  }
+
+  const experienceDoc = await ExperienceModel.create({
+    ...experienceDto,
+    sourceUrl: experienceDto.sourceUrl ?? undefined, // schema allows null, the database should not store it
+    createdBy: appUser ?? undefined,
+    updatedBy: appUser ?? undefined,
+  });
+
+  logger.info(`Experience created: ${positionText} at ${organizationText}`);
+  await invalidateExperienceListCache();
+  return mapDocumentToExperience(experienceDoc);
+}
+
+export const invalidateExperienceListCache = async (): Promise<void> => {
+  const cache = getCacheStrategy();
+  await cache.deleteByPrefix(EXPERIENCE_LIST_CACHE_KEY_PREFIX);
+}

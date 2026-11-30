@@ -1,0 +1,36 @@
+import { NextFunction, Request, Response } from "express";
+import asyncErrorHandler from "../utils/async-error-handler";
+import * as experienceService from "../services/experience-service";
+import PaginatedResult from "../interfaces/i-paginated-result";
+import Experience from "../interfaces/i-experience";
+
+export const getExperiences = asyncErrorHandler( async (req: Request, res: Response, next: NextFunction) => {
+  const page = parseInt(req.query.page as string) || 0;
+  const size = Math.min(parseInt(req.query.size as string) || 10, 200);
+
+  const { items, totalCount } = await experienceService.getExperiences(page, size);
+  const totalPages = totalCount > 0 ? Math.ceil(totalCount / size) : 1;
+
+  const result: PaginatedResult<Experience> = {
+    items,
+    pagination: {
+      totalCount,
+      totalPages,
+      currentPage: page,
+      currentPageSize: items.length,
+    },
+  };
+
+  res.status(200).json(result);
+});
+
+export const getExperience = asyncErrorHandler(async (req: Request, res: Response, next: NextFunction) => {
+  const experienceId = req.params.id;
+  const experience = await experienceService.getExperience(experienceId);
+  res.status(200).json(experience);
+});
+
+export const createExperience = asyncErrorHandler( async (req: Request, res: Response, next: NextFunction) => {
+  const addedExperience = await experienceService.createExperience(req.body, req.appUser);
+  res.status(201).json(addedExperience);
+});
