@@ -46,3 +46,9 @@ export const deleteExperience = asyncErrorHandler( async (req: Request, res: Res
   await experienceService.deleteExperience(experienceId, req.appUser);
   res.status(204).json();
 });
+
+export const toggleExperienceActivation = asyncErrorHandler( async (req: Request, res: Response, next: NextFunction) => {
+  const experienceId = req.params.id;
+  const updatedExperience = await experienceService.toggleExperienceActivation(experienceId, req.body, req.appUser);
+  res.status(200).json(updatedExperience);
+});

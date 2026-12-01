@@ -7,7 +7,7 @@ import Experience from "../interfaces/i-experience";
 import { mapDocumentsToExperiences, mapDocumentToExperience } from "../mappers/experience-mapper";
 import ExperienceModel from "../models/experience-model";
 import { validatePaginationDetails } from "../validators/common-validator";
-import { CreateExperienceDto, UpdateExperienceDto } from "../validators/experience-validator";
+import { ActivationExperienceDto, CreateExperienceDto, UpdateExperienceDto } from "../validators/experience-validator";
 
 export const getExperiences = async (page: number, size: number): Promise<{ items: Experience[], totalCount: number }> => {
   validatePaginationDetails(page, size);
@@ -152,6 +152,24 @@ export const deleteExperience = async (experienceId: string, appUser?: AppUser |
 
   logger.info(`Experience deleted: ${experienceId}`);
   await invalidateExperienceListCache();
+}
+
+export const toggleExperienceActivation = async (experienceId: string, experienceDto: ActivationExperienceDto, appUser?: AppUser | null): Promise<Experience> => {
+  const experienceDoc = await ExperienceModel.findOne({ _id: experienceId, deleted: false });
+
+  if (!experienceDoc) {
+    throw new AppError(`Cannot find the experience with ID: ${experienceId}.`, 404);
+  }
+
+  experienceDoc.status    = experienceDto.status;
+  experienceDoc.updatedBy = appUser ?? undefined;
+  experienceDoc.increment(); // Increment the version for optimistic concurrency control
+
+  await experienceDoc.save({ validateModifiedOnly: true });
+
+  logger.info(`Experience status updated for ID: ${experienceId}`);
+  await invalidateExperienceListCache();
+  return mapDocumentToExperience(experienceDoc);
 }
 
 export const invalidateExperienceListCache = async (): Promise<void> => {
