@@ -31,10 +31,10 @@ mediaContributionRoute.post('/', requireAuthenticated([Role.ADMIN]), validate(cr
 // Update media contribution data
 mediaContributionRoute.put('/:id', requireAuthenticated([Role.ADMIN]), validateObjectId, validate(updateMediaContributionSchema), mediaContributionController.updateMediaContribution);
 
-// Delete an media contribution
+// Delete a media contribution
 mediaContributionRoute.delete('/:id', requireAuthenticated([Role.ADMIN]), validateObjectId, mediaContributionController.deleteMediaContribution);
 
-// Activate or deactivate an media contribution
+// Activate or deactivate a media contribution
 mediaContributionRoute.patch('/:id/toggle', requireAuthenticated([Role.ADMIN]), validateObjectId, validate(activationMediaContributionSchema), mediaContributionController.toggleMediaContributionActivation);
 
 // Update the cover image for a media contribution
