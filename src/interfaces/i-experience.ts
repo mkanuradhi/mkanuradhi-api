@@ -40,7 +40,9 @@ export interface LocalizedExperience {
   description?: string;
 
   periodStart:  Date;
+  periodStartFormatted: string;
   periodEnd?:   Date;
+  periodEndFormatted?: string;
   precision:    DatePrecision;
   ongoing:      boolean; // shows "Present"
 

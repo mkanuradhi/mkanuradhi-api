@@ -8,6 +8,10 @@ import * as experienceController from '../controllers/experience-controller';
 
 const experienceRoute = express.Router();
 
+// -------------------------- public --------------------------
+// Fetch active localized media contributions (public)
+experienceRoute.get('/localized', experienceController.getLocalizedExperiences);
+
 // -------------------------- admin --------------------------
 // Fetch all experiences
 experienceRoute.get('/', requireAuthenticated([Role.ADMIN]), experienceController.getExperiences);
