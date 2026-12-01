@@ -34,3 +34,9 @@ export const createExperience = asyncErrorHandler( async (req: Request, res: Res
   const addedExperience = await experienceService.createExperience(req.body, req.appUser);
   res.status(201).json(addedExperience);
 });
+
+export const updateExperience = asyncErrorHandler(async (req: Request, res: Response, next: NextFunction) => {
+  const experienceId = req.params.id;
+  const updatedExperience = await experienceService.updateExperience(experienceId, req.body, req.appUser);
+  res.status(200).json(updatedExperience);
+});
