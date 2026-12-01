@@ -61,21 +61,9 @@ export const getExperience = async (experienceId: string): Promise<Experience> =
 }
 
 export const createExperience = async (experienceDto: CreateExperienceDto, appUser?: AppUser | null): Promise<Experience> => {
-  // either locale may be missing
-  const positionLocale = experienceDto.position.en ? 'en' : 'si';
-  const organizationLocale = experienceDto.organization.en ? 'en' : 'si';
-  const positionText = experienceDto.position[positionLocale]!;
-  const organizationText = experienceDto.organization[organizationLocale]!;
-
   // duplicate check — same category, position, organization and start date is almost certainly a mistake
-  const existingExperienceDoc = await ExperienceModel.findOne({
-    deleted: false,
-    category: experienceDto.category,
-    periodStart: experienceDto.periodStart,
-    [`position.${positionLocale}`]: positionText,
-    [`organization.${organizationLocale}`]: organizationText,
-  });
-  if (existingExperienceDoc) {
+  const { doc: duplicate, positionText, organizationText } = await findDuplicateExperience(experienceDto);
+  if (duplicate) {
     throw new AppError(`An experience already exists for '${positionText}' at '${organizationText}' with the same start date.`, 400);
   }
 
@@ -96,21 +84,9 @@ export const updateExperience = async (experienceId: string, experienceDto: Upda
   const existingExperienceDoc = await ExperienceModel.findOne({ _id: experienceId, deleted: false });
   if (!existingExperienceDoc) throw new AppError(`Experience not found for id: ${experienceId}`, 404);
 
-  const positionLocale = experienceDto.position.en ? 'en' : 'si';
-  const organizationLocale = experienceDto.organization.en ? 'en' : 'si';
-  const positionText = experienceDto.position[positionLocale]!;
-  const organizationText = experienceDto.organization[organizationLocale]!;
-
   // duplicate check — same as create, but ignore this document itself
-  const existingDuplicateDoc = await ExperienceModel.findOne({
-    _id: { $ne: experienceId },
-    deleted: false,
-    category: experienceDto.category,
-    periodStart: experienceDto.periodStart,
-    [`position.${positionLocale}`]: positionText,
-    [`organization.${organizationLocale}`]: organizationText,
-  });
-  if (existingDuplicateDoc) {
+  const { doc: duplicate, positionText, organizationText } = await findDuplicateExperience(experienceDto, experienceId);
+  if (duplicate) {
     throw new AppError(`An experience already exists for '${positionText}' at '${organizationText}' with the same start date.`, 400);
   }
 
@@ -225,6 +201,24 @@ export const getLocalizedExperiences = async (lang: string, page: number, size: 
   await cache.set(cacheKey, result, EXPERIENCE_LIST_CACHE_TTL_SECONDS);
   return result;
 }
+
+const findDuplicateExperience = async (dto: CreateExperienceDto, excludeId?: string) => {
+  const positionLocale = dto.position.en ? 'en' : 'si';
+  const organizationLocale = dto.organization.en ? 'en' : 'si';
+  const positionText = dto.position[positionLocale]!;
+  const organizationText = dto.organization[organizationLocale]!;
+
+  const doc = await ExperienceModel.findOne({
+    ...(excludeId && { _id: { $ne: excludeId } }),
+    deleted: false,
+    category: dto.category,
+    periodStart: dto.periodStart,
+    [`position.${positionLocale}`]: positionText,
+    [`organization.${organizationLocale}`]: organizationText,
+  });
+
+  return { doc, positionText, organizationText };
+};
 
 const toLocalizedExperience = (doc: ExperienceDocument, locale: Locale): LocalizedExperience => {
   return {
