@@ -40,3 +40,9 @@ export const updateExperience = asyncErrorHandler(async (req: Request, res: Resp
   const updatedExperience = await experienceService.updateExperience(experienceId, req.body, req.appUser);
   res.status(200).json(updatedExperience);
 });
+
+export const deleteExperience = asyncErrorHandler( async (req: Request, res: Response, next: NextFunction) => {
+  const experienceId = req.params.id;
+  await experienceService.deleteExperience(experienceId, req.appUser);
+  res.status(204).json();
+});

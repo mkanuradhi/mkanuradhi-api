@@ -21,4 +21,7 @@ experienceRoute.post('/', requireAuthenticated([Role.ADMIN]), validate(createExp
 // Update experience data
 experienceRoute.put('/:id', requireAuthenticated([Role.ADMIN]), validateObjectId, validate(updateExperienceSchema), experienceController.updateExperience);
 
+// Delete an experience
+experienceRoute.delete('/:id', requireAuthenticated([Role.ADMIN]), validateObjectId, experienceController.deleteExperience);
+
 export default experienceRoute;

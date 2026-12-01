@@ -137,6 +137,23 @@ export const updateExperience = async (experienceId: string, experienceDto: Upda
   return mapDocumentToExperience(experienceDoc);
 }
 
+export const deleteExperience = async (experienceId: string, appUser?: AppUser | null): Promise<void> => {
+  const updatedExperienceDoc = await ExperienceModel.findOneAndUpdate(
+    { _id: experienceId, deleted: false },
+    {
+      $set: { deleted: true, updatedBy: appUser ?? undefined },
+      $inc: { __v: 1 },
+    },
+    { new: true }
+  );
+  if (!updatedExperienceDoc) {
+    throw new AppError(`Cannot find the experience with ID '${experienceId}' or it is already deleted.`, 404);
+  }
+
+  logger.info(`Experience deleted: ${experienceId}`);
+  await invalidateExperienceListCache();
+}
+
 export const invalidateExperienceListCache = async (): Promise<void> => {
   const cache = getCacheStrategy();
   await cache.deleteByPrefix(EXPERIENCE_LIST_CACHE_KEY_PREFIX);
