@@ -9,7 +9,7 @@ import * as experienceController from '../controllers/experience-controller';
 const experienceRoute = express.Router();
 
 // -------------------------- public --------------------------
-// Fetch active localized media contributions (public)
+// Fetch active localized experiences (public)
 experienceRoute.get('/localized', experienceController.getLocalizedExperiences);
 
 // -------------------------- admin --------------------------
