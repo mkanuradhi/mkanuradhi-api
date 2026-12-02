@@ -32,6 +32,6 @@ experienceRoute.delete('/:id', requireAuthenticated([Role.ADMIN]), validateObjec
 experienceRoute.patch('/:id/toggle', requireAuthenticated([Role.ADMIN]), validateObjectId, validate(activationExperienceSchema), experienceController.toggleExperienceActivation);
 
 // Bulk import experiences (supports dry run)
-experienceRoute.post('/bulk', validate(bulkCreateExperienceSchema), experienceController.bulkCreateExperiences);
+experienceRoute.post('/bulk', requireAuthenticated([Role.ADMIN]), validate(bulkCreateExperienceSchema), experienceController.bulkCreateExperiences);
 
 export default experienceRoute;
