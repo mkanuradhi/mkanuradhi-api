@@ -5,7 +5,7 @@ import ExperienceDocument from "../documents/experience-document";
 import DocumentStatus from "../enums/document-status";
 import AppError from "../errors/app-error";
 import AppUser from "../interfaces/i-app-user";
-import Experience, { LocalizedExperience } from "../interfaces/i-experience";
+import Experience, { BulkExperienceResult, LocalizedExperience } from "../interfaces/i-experience";
 import { mapDocumentsToExperiences, mapDocumentToExperience } from "../mappers/experience-mapper";
 import ExperienceModel from "../models/experience-model";
 import { Locale } from "../types/locale.types";
@@ -202,6 +202,62 @@ export const getLocalizedExperiences = async (lang: string, page: number, size: 
   return result;
 }
 
+export const bulkCreateExperiences = async (items: CreateExperienceDto[], dryRun: boolean, appUser?: AppUser | null) => {
+  const results: BulkExperienceResult[] = [];
+  const seenKeys = new Set<string>();   // catches duplicates inside the same batch
+
+  for (const [index, dto] of items.entries()) {
+    // 1. duplicate inside this batch
+    const key = [
+      dto.category,
+      dto.periodStart.getTime(),
+      dto.position.en || dto.position.si,
+      dto.organization.en || dto.organization.si,
+    ].join('|');
+    if (seenKeys.has(key)) {
+      results.push({ index, status: 'skipped', reason: 'Duplicate of an earlier item in this batch.' });
+      continue;
+    }
+    seenKeys.add(key);
+
+    // 2. duplicate already in the database
+    const { doc: duplicate } = await findDuplicateExperience(dto);
+    if (duplicate) {
+      results.push({ index, status: 'skipped', reason: 'Already exists in the database.' });
+      continue;
+    }
+
+    // 3. dry run stops here: "created" means "would be created"
+    if (dryRun) {
+      results.push({ index, status: 'created' });
+      continue;
+    }
+
+    // 4. real insert
+    try {
+      await ExperienceModel.create({
+        ...dto,
+        sourceUrl: dto.sourceUrl ?? undefined,
+        createdBy: appUser ?? undefined,
+        updatedBy: appUser ?? undefined,
+      });
+      results.push({ index, status: 'created' });
+    } catch (err) {
+      results.push({ index, status: 'failed', reason: err instanceof Error ? err.message : 'Unknown error.' });
+    }
+  }
+
+  const count = (s: BulkExperienceResult['status']) => results.filter(r => r.status === s).length;
+  const created = count('created');
+
+  if (!dryRun && created > 0) {
+    logger.info(`Bulk experience import: ${created} created`);
+    await invalidateExperienceListCache();   // once, not per item
+  }
+
+  return { dryRun, created, skipped: count('skipped'), failed: count('failed'), results };
+}
+
 const findDuplicateExperience = async (dto: CreateExperienceDto, excludeId?: string) => {
   const positionLocale = dto.position.en ? 'en' : 'si';
   const organizationLocale = dto.organization.en ? 'en' : 'si';
@@ -218,7 +274,7 @@ const findDuplicateExperience = async (dto: CreateExperienceDto, excludeId?: str
   });
 
   return { doc, positionText, organizationText };
-};
+}
 
 const toLocalizedExperience = (doc: ExperienceDocument, locale: Locale): LocalizedExperience => {
   return {

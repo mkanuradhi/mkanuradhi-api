@@ -3,7 +3,7 @@ import Role from "../enums/role";
 import requireAuthenticated from "../middleware/require-authenticated";
 import { validate } from "../middleware/validate-middleware";
 import validateObjectId from "../middleware/validate-objectid";
-import { activationExperienceSchema, createExperienceSchema, updateExperienceSchema } from "../validators/experience-validator";
+import { activationExperienceSchema, bulkCreateExperienceSchema, createExperienceSchema, updateExperienceSchema } from "../validators/experience-validator";
 import * as experienceController from '../controllers/experience-controller';
 
 const experienceRoute = express.Router();
@@ -30,5 +30,8 @@ experienceRoute.delete('/:id', requireAuthenticated([Role.ADMIN]), validateObjec
 
 // Activate or deactivate an experience
 experienceRoute.patch('/:id/toggle', requireAuthenticated([Role.ADMIN]), validateObjectId, validate(activationExperienceSchema), experienceController.toggleExperienceActivation);
+
+// Bulk import experiences (supports dry run)
+experienceRoute.post('/bulk', validate(bulkCreateExperienceSchema), experienceController.bulkCreateExperiences);
 
 export default experienceRoute;

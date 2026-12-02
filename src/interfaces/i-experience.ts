@@ -50,4 +50,10 @@ export interface LocalizedExperience {
   featured:     boolean;
 }
 
+export interface BulkExperienceResult {
+  index: number;                       // position in the uploaded array (0-based)
+  status: 'created' | 'skipped' | 'failed';
+  reason?: string;
+}
+
 export default Experience;

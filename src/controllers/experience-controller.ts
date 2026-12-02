@@ -74,3 +74,9 @@ export const getLocalizedExperiences = asyncErrorHandler( async (req: Request, r
 
   res.status(200).json(result);
 });
+
+export const bulkCreateExperiences = asyncErrorHandler(async (req: Request, res: Response, next: NextFunction) => {
+  const { items, dryRun } = req.body;
+  const result = await experienceService.bulkCreateExperiences(items, dryRun, req.appUser);
+  res.status(200).json(result);
+});

@@ -3,6 +3,8 @@ import { localizedStringSchema, optionalLocalizedStringSchema } from './common-v
 import { DATE_PRECISIONS, DatePrecision, EXPERIENCE_CATEGORIES } from '../enums/experience-enums';
 import DocumentStatus from '../enums/document-status';
 
+export const MAX_BULK_EXPERIENCES = 100;
+
 /** "2025" | "2018-11" | "2025-10-23" -> UTC Date + precision, or undefined if invalid */
 export function parseUtcDate(
   input: string
@@ -164,7 +166,16 @@ export const activationExperienceSchema = z.object({
   }),
 });
 
+// ----------------------- Bulk Create schema -----------------------
+export const bulkCreateExperienceSchema = z.object({
+  items: z.array(createExperienceSchema)
+    .min(1, 'Provide at least one item.')
+    .max(MAX_BULK_EXPERIENCES, `A batch can contain at most ${MAX_BULK_EXPERIENCES} experience items.`),
+  dryRun: z.boolean().default(true),
+});
+
 // Inferred types — no separate DTO interfaces needed
 export type CreateExperienceDto = z.infer<typeof createExperienceSchema>;
 export type UpdateExperienceDto = z.infer<typeof updateExperienceSchema>;
 export type ActivationExperienceDto = z.infer<typeof activationExperienceSchema>;
+export type BulkCreateExperienceDto = z.infer<typeof bulkCreateExperienceSchema>;
