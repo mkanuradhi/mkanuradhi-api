@@ -11,7 +11,7 @@ import ExperienceModel from "../models/experience-model";
 import { Locale } from "../types/locale.types";
 import { localizeDate, localizeField, resolveLocale } from "../utils/common-util";
 import { validatePaginationDetails } from "../validators/common-validator";
-import { ActivationExperienceDto, CreateExperienceDto, UpdateExperienceDto } from "../validators/experience-validator";
+import { ActivationExperienceDto, BulkCreateExperienceDto, CreateExperienceDto, UpdateExperienceDto } from "../validators/experience-validator";
 
 const EXPERIENCE_LIST_CACHE_TTL_SECONDS = 60 * 60 * 24; // 24h
 
@@ -202,7 +202,8 @@ export const getLocalizedExperiences = async (lang: string, page: number, size: 
   return result;
 }
 
-export const bulkCreateExperiences = async (items: CreateExperienceDto[], dryRun: boolean, appUser?: AppUser | null) => {
+export const bulkCreateExperiences = async (bulkCreateExperienceDto: BulkCreateExperienceDto, appUser?: AppUser | null) => {
+  const {items, dryRun} = bulkCreateExperienceDto;
   const results: BulkExperienceResult[] = [];
   const seenKeys = new Set<string>();   // catches duplicates inside the same batch
 

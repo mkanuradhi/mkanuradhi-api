@@ -36,6 +36,11 @@ export const createExperience = asyncErrorHandler( async (req: Request, res: Res
   res.status(201).json(addedExperience);
 });
 
+export const bulkCreateExperiences = asyncErrorHandler(async (req: Request, res: Response, next: NextFunction) => {
+  const result = await experienceService.bulkCreateExperiences(req.body, req.appUser);
+  res.status(200).json(result);
+});
+
 export const updateExperience = asyncErrorHandler(async (req: Request, res: Response, next: NextFunction) => {
   const experienceId = req.params.id;
   const updatedExperience = await experienceService.updateExperience(experienceId, req.body, req.appUser);
@@ -72,11 +77,5 @@ export const getLocalizedExperiences = asyncErrorHandler( async (req: Request, r
     },
   };
 
-  res.status(200).json(result);
-});
-
-export const bulkCreateExperiences = asyncErrorHandler(async (req: Request, res: Response, next: NextFunction) => {
-  const { items, dryRun } = req.body;
-  const result = await experienceService.bulkCreateExperiences(items, dryRun, req.appUser);
   res.status(200).json(result);
 });

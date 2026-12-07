@@ -22,6 +22,9 @@ experienceRoute.get('/:id', requireAuthenticated([Role.ADMIN]), validateObjectId
 // Add a new experience
 experienceRoute.post('/', requireAuthenticated([Role.ADMIN]), validate(createExperienceSchema), experienceController.createExperience);
 
+// Add bulk experiences (supports dry run)
+experienceRoute.post('/bulk', requireAuthenticated([Role.ADMIN]), validate(bulkCreateExperienceSchema), experienceController.bulkCreateExperiences);
+
 // Update experience data
 experienceRoute.put('/:id', requireAuthenticated([Role.ADMIN]), validateObjectId, validate(updateExperienceSchema), experienceController.updateExperience);
 
@@ -30,8 +33,5 @@ experienceRoute.delete('/:id', requireAuthenticated([Role.ADMIN]), validateObjec
 
 // Activate or deactivate an experience
 experienceRoute.patch('/:id/toggle', requireAuthenticated([Role.ADMIN]), validateObjectId, validate(activationExperienceSchema), experienceController.toggleExperienceActivation);
-
-// Bulk import experiences (supports dry run)
-experienceRoute.post('/bulk', requireAuthenticated([Role.ADMIN]), validate(bulkCreateExperienceSchema), experienceController.bulkCreateExperiences);
 
 export default experienceRoute;
