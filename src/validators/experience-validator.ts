@@ -1,7 +1,8 @@
 import { z } from 'zod';
 import { localizedStringSchema, optionalLocalizedStringSchema } from './common-validator';
-import { DATE_PRECISIONS, DatePrecision, EXPERIENCE_CATEGORIES } from '../enums/experience-enums';
+import { EXPERIENCE_CATEGORIES } from '../enums/experience-enums';
 import DocumentStatus from '../enums/document-status';
+import { DATE_PRECISIONS, DatePrecision } from '../enums/common-enums';
 
 export const MAX_BULK_EXPERIENCES = 100;
 

@@ -1,5 +1,6 @@
+import { DatePrecision } from "../enums/common-enums";
 import DocumentStatus from "../enums/document-status";
-import { DatePrecision, ExperienceCategory } from "../enums/experience-enums";
+import { ExperienceCategory } from "../enums/experience-enums";
 import { LocalizedString } from "../types/locale.types";
 import BaseDocument from "./base-document";
 

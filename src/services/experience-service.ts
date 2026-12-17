@@ -9,7 +9,7 @@ import Experience, { BulkExperienceResult, LocalizedExperience } from "../interf
 import { mapDocumentsToExperiences, mapDocumentToExperience } from "../mappers/experience-mapper";
 import ExperienceModel from "../models/experience-model";
 import { Locale } from "../types/locale.types";
-import { localizeDate, localizeField, resolveLocale } from "../utils/common-util";
+import { localizeDate, localizeDateByPrecision, localizeField, resolveLocale } from "../utils/common-util";
 import { validatePaginationDetails } from "../validators/common-validator";
 import { ActivationExperienceDto, BulkCreateExperienceDto, CreateExperienceDto, UpdateExperienceDto } from "../validators/experience-validator";
 
@@ -287,9 +287,9 @@ const toLocalizedExperience = (doc: ExperienceDocument, locale: Locale): Localiz
     description:  localizeField(doc.description, locale),
     
     periodStart: doc.periodStart,
-    periodStartFormatted: localizeDate(doc.periodStart, locale),
+    periodStartFormatted: localizeDateByPrecision(doc.periodStart, locale, doc.precision),
     periodEnd: doc.periodEnd,
-    periodEndFormatted: doc.periodEnd ? localizeDate(doc.periodEnd, locale) : undefined,
+    periodEndFormatted: doc.periodEnd ? localizeDateByPrecision(doc.periodEnd, locale, doc.precision) : undefined,
     precision: doc.precision,
     ongoing: doc.ongoing,
     sourceUrl: doc.sourceUrl,

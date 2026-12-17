@@ -7,6 +7,7 @@ import { AVAILABLE_LANGS, DEFAULT_LANG, LANG_SI } from "../constants/common-vars
 import { SearchParamsDto } from "../dtos/search-params-dto";
 import DocumentStatus from "../enums/document-status";
 import { DEFAULT_LOCALE, Locale, LocalizedString, SUPPORTED_LOCALES } from "../types/locale.types";
+import { DatePrecision } from "../enums/common-enums";
 
 const SI_MONTHS = [
   'ජනවාරි', 'පෙබරවාරි', 'මාර්තු', 'අප්‍රේල්', 'මැයි', 'ජූනි',
@@ -169,5 +170,24 @@ export const localizeTime = (date: Date, locale: Locale): string => {
     minute: '2-digit',
     second: '2-digit',
     hour12: true,
+  }).format(date);
+}
+
+export const localizeDateByPrecision = (date: Date, locale: Locale, precision: DatePrecision): string => {
+  if (!date) return "";
+
+  if (locale === LANG_SI) {
+    const year = date.getUTCFullYear();
+    if (precision === 'year') return `${year}`;
+
+    const month = SI_MONTHS[date.getUTCMonth()];
+    return precision === 'month' ? `${year} ${month}` : `${year} ${month} ${date.getUTCDate()}`;
+  }
+
+  return new Intl.DateTimeFormat(locale, {
+    year: 'numeric',
+    month: precision === 'year' ? undefined : 'long',
+    day: precision === 'day' ? 'numeric' : undefined,
+    timeZone: 'UTC',
   }).format(date);
 }

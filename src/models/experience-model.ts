@@ -1,9 +1,10 @@
 import { model, Schema } from "mongoose";
 import { localizedStringSchema } from "./localized-string-schema";
 import ExperienceDocument from "../documents/experience-document";
-import { DATE_PRECISIONS, EXPERIENCE_CATEGORIES } from "../enums/experience-enums";
+import { EXPERIENCE_CATEGORIES } from "../enums/experience-enums";
 import DocumentStatus from "../enums/document-status";
 import AppUserSchema from "./app-user-schema";
+import { DATE_PRECISIONS } from "../enums/common-enums";
 
 const MAX_ORGANIZATION_LENGTH = 500;
 const MAX_DESCRIPTION_LENGTH = 1000;
