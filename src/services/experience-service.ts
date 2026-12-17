@@ -188,7 +188,7 @@ export const getLocalizedExperiences = async (lang: string, page: number, size: 
           featured:     1,
         }
       )
-      .sort({periodStart: -1, featured: 1 })
+      .sort({periodStart: -1, _id: -1 })
       .skip(page * size)
       .limit(size)
   ]);
