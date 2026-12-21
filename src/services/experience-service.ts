@@ -213,6 +213,7 @@ export const bulkCreateExperiences = async (bulkCreateExperienceDto: BulkCreateE
       dto.category,
       dto.periodStart.getTime(),
       dto.position.en || dto.position.si,
+      dto.context?.en || dto.context?.si,
       dto.organization.en || dto.organization.si,
     ].join('|');
     if (seenKeys.has(key)) {
@@ -262,8 +263,11 @@ export const bulkCreateExperiences = async (bulkCreateExperienceDto: BulkCreateE
 const findDuplicateExperience = async (dto: CreateExperienceDto, excludeId?: string) => {
   const positionLocale = dto.position.en ? 'en' : 'si';
   const organizationLocale = dto.organization.en ? 'en' : 'si';
+  const contextLocale = dto.context?.en ? 'en' : 'si';
+
   const positionText = dto.position[positionLocale]!;
   const organizationText = dto.organization[organizationLocale]!;
+  const contextText = dto.context?.[contextLocale];
 
   const doc = await ExperienceModel.findOne({
     ...(excludeId && { _id: { $ne: excludeId } }),
@@ -272,6 +276,9 @@ const findDuplicateExperience = async (dto: CreateExperienceDto, excludeId?: str
     periodStart: dto.periodStart,
     [`position.${positionLocale}`]: positionText,
     [`organization.${organizationLocale}`]: organizationText,
+    ...(contextText
+      ? { [`context.${contextLocale}`]: contextText }
+      : { 'context.en': null, 'context.si': null }),
   });
 
   return { doc, positionText, organizationText };
