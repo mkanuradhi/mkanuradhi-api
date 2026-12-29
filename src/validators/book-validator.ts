@@ -116,7 +116,8 @@ export const createBookSchema = z.object({
   audiences: z.array(localizedStringSchema).default([]),
   dimensions: optionalLocalizedStringSchema,
 
-  buyLink:       z.string().trim().optional(),
+  buyLink:      z.string().trim().optional(),
+  kindleLink:   z.string().trim().optional(),
   featured:     z.boolean().default(false),
   displayOrder: z.number().int().min(0).optional(),
 });
@@ -180,6 +181,7 @@ export const updateBookSchema = z.object({
   dimensions: optionalLocalizedStringSchema,
 
   buyLink:       z.string().trim().optional(),
+  kindleLink:    z.string().trim().optional(),
   featured:      z.boolean(),
   displayOrder:  z.number().int().min(0).optional(),
   previewImages: z.array(updateBookPreviewImageSchema).optional(),

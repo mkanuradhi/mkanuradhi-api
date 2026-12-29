@@ -55,8 +55,9 @@ interface Book {
 
   // Media & links
   coverImage?:    string;
-  previewImages?:  PreviewImage[];
-  buyLink?:        string;
+  previewImages?: PreviewImage[];
+  buyLink?:       string;
+  kindleLink?:    string;
   pdfTeaser?:     string;
 
   // Portfolio display
@@ -115,6 +116,7 @@ export interface LocalizedBook {
   coverImage?:   string;
   previewImages?: LocalizedPreviewImage[];
   buyLink?:      string;
+  kindleLink?:   string;
   pdfTeaser?:    string;
   featured:      boolean;
 }
