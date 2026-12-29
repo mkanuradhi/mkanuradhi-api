@@ -257,6 +257,11 @@ const bookSchema = new Schema<BookDocument>(
       trim: true,
       required: false,
     },
+    kindleLink: {
+      type: String,
+      trim: true,
+      required: false,
+    },
     pdfTeaser: {
       type: String,
       trim: true,

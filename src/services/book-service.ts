@@ -144,6 +144,7 @@ export const updateBook = async (bookId: string, bookDto: UpdateBookDto, appUser
         audiences:     bookDto.audiences,
         dimensions:    bookDto.dimensions,
         buyLink:       bookDto.buyLink,
+        kindleLink:    bookDto.kindleLink,
         featured:      bookDto.featured,
         displayOrder:  bookDto.displayOrder,
         previewImages: mergedPreviewImages,
@@ -806,6 +807,7 @@ const toLocalizedBook = (doc: BookDocument, locale: Locale): LocalizedBook => {
       displayOrder: pi.displayOrder,
     })),
     buyLink:       doc.buyLink,
+    kindleLink:    doc.kindleLink,
     pdfTeaser:     doc.pdfTeaser,
     featured:      doc.featured,
   };

@@ -31,6 +31,7 @@ interface BookDocument extends BaseDocument {
   coverImage?:    string;
   previewImages?: PreviewImage[];
   buyLink?:       string;
+  kindleLink?:    string;
   pdfTeaser?:     string;
 
   // Portfolio display
